@@ -1,0 +1,128 @@
+services:
+
+  # ============ GATEWAY : seul point d'entree ============
+  gateway:
+    image: nginx:1.27-alpine
+    container_name: gateway
+    ports:
+      - "80:80"                 # SEUL port publie vers l'exterieur
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - front
+      - auth-service
+      - equipement-service
+      - reservation-service
+    networks:
+      - public                  # pour recevoir les visiteurs
+      - interne                 # pour parler aux services
+    restart: unless-stopped
+
+  # ============ FRONT : pages HTML/CSS/JS ============
+  front:
+    image: nginx:1.27-alpine
+    container_name: front
+    volumes:
+      - ./front:/usr/share/nginx/html:ro
+    networks:
+      - interne
+    restart: unless-stopped
+
+  # ============ AUTH (Personne A) ============
+  auth-service:
+    build: ./auth-service
+    container_name: auth-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://auth-db:5432/${AUTH_DB_NAME}
+      SPRING_DATASOURCE_USERNAME: ${AUTH_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${AUTH_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    depends_on:
+      - auth-db
+    networks:
+      - interne
+    restart: unless-stopped
+
+  auth-db:
+    image: postgres:16-alpine
+    container_name: auth-db
+    environment:
+      POSTGRES_DB: ${AUTH_DB_NAME}
+      POSTGRES_USER: ${AUTH_DB_USER}
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD}
+    volumes:
+      - auth-db-data:/var/lib/postgresql/data
+    networks:
+      - interne
+    restart: unless-stopped
+
+  # ============ EQUIPEMENTS (Personne B) ============
+  equipement-service:
+    build: ./equipement-service
+    container_name: equipement-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://equipement-db:5432/${EQUIP_DB_NAME}
+      SPRING_DATASOURCE_USERNAME: ${EQUIP_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${EQUIP_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      - equipement-db
+    networks:
+      - interne
+    restart: unless-stopped
+
+  equipement-db:
+    image: postgres:16-alpine
+    container_name: equipement-db
+    environment:
+      POSTGRES_DB: ${EQUIP_DB_NAME}
+      POSTGRES_USER: ${EQUIP_DB_USER}
+      POSTGRES_PASSWORD: ${EQUIP_DB_PASSWORD}
+    volumes:
+      - equipement-db-data:/var/lib/postgresql/data
+    networks:
+      - interne
+    restart: unless-stopped
+
+  # ============ RESERVATIONS (Personne B) ============
+  reservation-service:
+    build: ./reservation-service
+    container_name: reservation-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://reservation-db:5432/${RESA_DB_NAME}
+      SPRING_DATASOURCE_USERNAME: ${RESA_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${RESA_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      - reservation-db
+    networks:
+      - interne
+    restart: unless-stopped
+
+  reservation-db:
+    image: postgres:16-alpine
+    container_name: reservation-db
+    environment:
+      POSTGRES_DB: ${RESA_DB_NAME}
+      POSTGRES_USER: ${RESA_DB_USER}
+      POSTGRES_PASSWORD: ${RESA_DB_PASSWORD}
+    volumes:
+      - reservation-db-data:/var/lib/postgresql/data
+    networks:
+      - interne
+    restart: unless-stopped
+
+# ============ VOLUMES NOMMES (T3) ============
+volumes:
+  auth-db-data:
+  equipement-db-data:
+  reservation-db-data:
+
+# ============ RESEAUX (S3) ============
+networks:
+  public:
+  interne:
+    internal: true             # pas d'acces internet, pas d'acces exterieur
