@@ -1,0 +1,27 @@
+# ===== Secrets : ne JAMAIS envoyer sur GitHub =====
+.env
+
+# ===== Java / Maven =====
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+*.war
+*.log
+
+# ===== Éditeurs (IntelliJ, VS Code, Eclipse) =====
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# ===== Système =====
+.DS_Store
+Thumbs.db
+
+# ===== Certificats HTTPS (étape S10) =====
+*.key
+*.pem
+*.crt
