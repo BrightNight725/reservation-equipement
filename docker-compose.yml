@@ -40,6 +40,7 @@ services:
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS}
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      SEED_CLUB_PASSWORD: ${SEED_CLUB_PASSWORD}
     depends_on:
       - auth-db
     networks:
