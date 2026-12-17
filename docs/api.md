@@ -27,6 +27,20 @@ Contenu du jeton (partie centrale décodée) :
 {"sub": "2", "email": "club.basket@exemple.fr", "role": "CLUB", "iat": 1797500000, "exp": 1797503600}
 ```
 
+### POST /api/auth/users — 🔒 admin (F7)
+```json
+{ "email": "club.volley@exemple.fr", "password": "<12 caractères minimum>", "clubName": "Club de volley" }
+```
+Réponse **201** (le mot de passe n'est jamais renvoyé) :
+```json
+{ "id": 4, "email": "club.volley@exemple.fr", "clubName": "Club de volley" }
+```
+Erreurs : **400** champ mal rempli ou mot de passe trop court, **401** sans jeton, **403** si ce n'est pas l'admin,
+**409** si l'e-mail est déjà utilisé.
+
+### GET /api/auth/users — 🔒 admin (F7)
+Liste des comptes clubs, au même format.
+
 ## Catalogue
 
 ### GET /api/equipements — public

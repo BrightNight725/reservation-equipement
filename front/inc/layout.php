@@ -51,6 +51,7 @@ function entete(string $titre, string $onglet): void
             'catalogue'    => ['/catalogue.php', 'Catalogue des équipements', 'boite'],
             'equipements'  => ['/admin-equipements.php', 'Gérer les équipements', 'cle'],
             'reservations' => ['/admin-reservations.php', 'Toutes les réservations', 'liste'],
+            'comptes'      => ['/admin-comptes.php', 'Comptes clubs', 'personnes'],
         ];
     } elseif ($role === 'CLUB') {
         $onglets = [

@@ -1,5 +1,7 @@
 package com.reservation.auth.config;
 
+import com.reservation.auth.jwt.JwtFilter;
+import com.reservation.auth.jwt.JwtService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -9,6 +11,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -21,7 +24,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService) throws Exception {
         http
             // API sans cookie de session (on utilise le JWT) : pas besoin de protection CSRF
             .csrf(csrf -> csrf.disable())
@@ -32,10 +35,17 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                 .requestMatchers("/error").permitAll()
+                .requestMatchers("/api/auth/users").hasRole("ADMIN")   // F7 : comptes clubs
                 .anyRequest().authenticated()   // tout le reste : connexion obligatoire
             )
-            // Si pas connecte : reponse JSON 401 propre
-            .exceptionHandling(e -> e.authenticationEntryPoint((req, res, ex) -> {
+            // Lit le badge JWT avant de verifier les droits
+            .addFilterBefore(new JwtFilter(jwtService), UsernamePasswordAuthenticationFilter.class)
+            // Pas connecte : 401. Connecte mais pas admin : 403.
+            .exceptionHandling(e -> e.accessDeniedHandler((req, res, ex) -> {
+                res.setStatus(403);
+                res.setContentType("application/json;charset=UTF-8");
+                res.getWriter().write("{\"error\":\"Accès réservé à l'administrateur\"}");
+            }).authenticationEntryPoint((req, res, ex) -> {
                 res.setStatus(401);
                 res.setContentType("application/json");
                 res.getWriter().write("{\"error\":\"Authentification requise\"}");

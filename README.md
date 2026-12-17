@@ -3,57 +3,91 @@
 Application de la ligue RéuniSport : les clubs réservent des salles, des terrains, du matériel et du
 transport ; l'administrateur gère le catalogue et voit toutes les réservations.
 
-## 1. Prérequis
+## 1. Installer et lancer le projet
 
-- **Docker Desktop** (avec Docker Compose v2). Java et Maven tournent dans les conteneurs.
-- Le **port 80** de la machine doit être libre.
+**Il faut seulement :** [Docker Desktop](https://www.docker.com/products/docker-desktop/) ouvert et démarré, Git, et le
+**port 80** libre. Pas besoin d'installer Java, PHP ou PostgreSQL : tout tourne dans Docker.
 
-## 2. Lancement
+Ouvrir **PowerShell**, puis lancer ces commandes une par une.
+
+**Étape 1 — Télécharger le projet**
 
 ```powershell
-git clone https://github.com/BrightNight725/reservation-equipement.git
+git clone -b demo https://github.com/BrightNight725/reservation-equipement.git
+```
+
+**Étape 2 — Entrer dans le dossier**
+
+```powershell
 cd reservation-equipement
+```
+
+**Étape 3 — Créer le fichier de configuration** (il est prêt à l'emploi, rien à modifier pour tester)
+
+```powershell
 Copy-Item .env.example .env
 ```
 
-Ouvrir `.env` et choisir ses propres valeurs :
-
-| Variable | Règle |
-|---|---|
-| `AUTH_DB_PASSWORD`, `EQUIP_DB_PASSWORD`, `RESA_DB_PASSWORD` | un mot de passe par base |
-| `ADMIN_PASSWORD`, `SEED_CLUB_PASSWORD` | **12 caractères minimum**, sinon les comptes de test ne sont pas créés |
-| `JWT_SECRET` | une clé aléatoire **en Base64** |
-
-Pour fabriquer une clé `JWT_SECRET` :
+**Étape 4 — Lancer**
 
 ```powershell
-$octets = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($octets); [Convert]::ToBase64String($octets)
+docker compose up --build -d
 ```
 
-Puis lancer :
+La première fois, cela prend plusieurs minutes : Docker télécharge et construit tout.
+
+**Étape 5 — Vérifier que les 8 conteneurs sont démarrés** (colonne `STATUS` : `Up`)
 
 ```powershell
-docker compose up --build
+docker compose ps
 ```
 
-| URL | Contenu |
+**Étape 6 — Ouvrir le site : http://localhost**
+
+Si le catalogue affiche « Service indisponible », attendre 30 secondes et recharger : les services Java démarrent.
+
+### Arrêter
+
+| Commande | Effet |
 |---|---|
-| http://localhost | Site web |
-| http://localhost/api/equipements | Exemple d'appel direct à l'API |
+| `docker compose down` | Arrête tout, **garde** les données |
+| `docker compose down -v` | Arrête tout et **efface** les données |
 
-Arrêter : `docker compose down` (les données sont conservées dans les volumes).
-Repartir de zéro (**efface les données**) : `docker compose down -v`.
+### En cas de problème
 
-## 3. Comptes de test (créés au premier démarrage)
+| Ce qui s'affiche | Solution |
+|---|---|
+| `port is already allocated` ou erreur sur le port 80 | Un autre logiciel utilise le port 80 (WAMP, XAMPP, IIS…) : le fermer, puis refaire l'étape 4 |
+| `The container name ... is already in use` | Une ancienne version du projet existe : faire `docker compose down` dans son dossier |
+| `error during connect` | Docker Desktop n'est pas démarré |
+| « Trop de tentatives de connexion » | Protection contre la force brute : attendre 1 minute |
+| Mot de passe refusé après avoir modifié `.env` | Les comptes sont créés au premier démarrage : `docker compose down -v` (efface les données), puis étape 4 |
 
-| E-mail | Rôle | Club | Mot de passe |
-|---|---|---|---|
-| valeur de `ADMIN_EMAIL` (`admin@exemple.fr`) | ADMIN | — | valeur de `ADMIN_PASSWORD` dans `.env` |
-| `club.basket@exemple.fr` | CLUB | Club de basket | valeur de `SEED_CLUB_PASSWORD` |
-| `club.tennis@exemple.fr` | CLUB | Club de tennis | valeur de `SEED_CLUB_PASSWORD` |
+## 2. Comptes de test
+
+Ils sont créés au premier démarrage. Les mots de passe sont dans le fichier `.env` (bloc `Compte admin`, à la fin).
+
+| E-mail | Rôle | Mot de passe : la valeur de |
+|---|---|---|
+| `admin@exemple.fr` | Administrateur | `ADMIN_PASSWORD` |
+| `club.basket@exemple.fr` | Club de basket | `SEED_CLUB_PASSWORD` |
+| `club.tennis@exemple.fr` | Club de tennis | `SEED_CLUB_PASSWORD` |
 
 5 équipements sont aussi créés : Salle Hoarau, Terrain de football de Champ Fleuri,
 Kit d'entraînement basket, Salle multisports des Tamarins, Minibus de la ligue.
+
+Pour un vrai site en ligne, il faut remplacer **toutes** les valeurs du `.env` : mots de passe d'au moins 12 caractères,
+et `JWT_SECRET` par une clé aléatoire en Base64.
+
+## 3. Démonstration en 5 minutes
+
+1. Se connecter avec `club.basket@exemple.fr`, réserver la **Salle Hoarau** de **9 h à 12 h** → réservation enregistrée.
+2. Se déconnecter, se connecter avec `club.tennis@exemple.fr`, demander la même salle le même jour de **11 h à 13 h**
+   → refusé, « Créneau déjà réservé » (RG1). De **12 h à 14 h** → accepté.
+3. Se connecter avec `admin@exemple.fr` → **Toutes les réservations** montre celles des deux clubs.
+4. Toujours en admin, **Comptes clubs** : créer un compte (mot de passe de 12 caractères minimum), puis se connecter avec.
+5. Arrêter un service, `docker compose stop equipement-service`, puis essayer de réserver → le site affiche un message
+   d'erreur au lieu de planter (T6). Le relancer : `docker compose start equipement-service`.
 
 ## 4. Architecture (8 conteneurs)
 
@@ -72,7 +106,7 @@ Navigateur ──► gateway (Nginx, port 80 — le SEUL exposé)
 
 | Choix | Pourquoi |
 |---|---|
-| **Java 21 + Spring Boot 3** pour les 3 services | Langage typé et robuste ; un seul langage côté serveur, donc chacun peut relire le code de l'autre |
+| **Java 21 + Spring Boot** pour les 3 services | Langage typé et robuste ; un seul langage côté serveur, donc chacun peut relire le code de l'autre |
 | **Spring Data JPA** (ORM Hibernate) | Requêtes préparées automatiquement : pas d'injection SQL (S5) |
 | **PostgreSQL 16**, une base par service | Chaque service est indépendant |
 | **BCrypt** | Hachage lent et salé des mots de passe (S1) |
@@ -87,6 +121,8 @@ Navigateur ──► gateway (Nginx, port 80 — le SEUL exposé)
 | Méthode et route | Accès | Description | Codes |
 |---|---|---|---|
 | `POST /api/auth/login` | Public | Connexion `{email, password}` → `{token, tokenType, expiresIn, role}` | 200, 400, 401, 429 |
+| `POST /api/auth/users` | 🔒 Admin | Crée un compte club `{email, password, clubName}` (F7) | 201, 400, 401, 403, 409 |
+| `GET /api/auth/users` | 🔒 Admin | Liste des comptes clubs | 200, 401, 403 |
 | `GET /api/equipements` | Public | Équipements actifs (`?type=SALLE` ; `?tous=true` pour l'admin) | 200, 401, 403 |
 | `GET /api/equipements/{id}` | Public | Détail (404 si désactivé, sauf pour l'admin) | 200, 404 |
 | `POST /api/equipements` | 🔒 Admin | Ajoute `{nom, type, lieu, capacite}` | 201, 400, 401, 403 |
@@ -110,6 +146,7 @@ docker run --rm -v "${PWD}/reservation-service:/app" -w /app maven:3.9-eclipse-t
 |---|---|
 | reservation-service | 19 : règles RG1 à RG4, créneaux libres, lecture du jeton |
 | equipement-service | 6 : accès 401 / 403, lecture du jeton |
+| auth-service | 4 : création d'un compte club (hachage, 409, longueur du mot de passe). Non lancés à la construction : `mvn test -Dtest=UserServiceTest` |
 
 **Tests de l'API (Bruno)** — dossier [docs/bruno](docs/bruno) :
 
@@ -123,8 +160,8 @@ Le dossier `4-manuel` se lance à part : la requête 01 demande d'abord `docker 
 
 ## 8. Reste à faire
 
-- Site web : connexion, catalogue, réservation, vue admin (la page actuelle est une page de test)
-- Création d'un compte club par l'admin (F7), journal des connexions (S7)
-- Registre RGPD (S8), tableau des exigences de sécurité, healthchecks (T11)
+- Journal des connexions (S7)
+- Registre RGPD (S8) et tableau des exigences de sécurité
+- Healthchecks (T11) et HTTPS
 
 Journal de bord du binôme : [docs/journal-de-bord.md](docs/journal-de-bord.md)

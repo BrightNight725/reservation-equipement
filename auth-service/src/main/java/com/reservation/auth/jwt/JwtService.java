@@ -1,6 +1,7 @@
 package com.reservation.auth.jwt;
 
 import com.reservation.auth.user.User;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -28,10 +29,16 @@ public class JwtService {
                 .subject(String.valueOf(user.getId()))
                 .claim("email", user.getEmail())
                 .claim("role", user.getRole().name())
+                .claim("club", user.getClubName()) // nom affiche sur le site et les reservations
                 .issuedAt(now)
                 .expiration(new Date(now.getTime() + expirationMs)) // 1 heure
                 .signWith(key)
                 .compact();
+    }
+
+    /** Verifie la signature et la date d'expiration. Leve une JwtException si le badge n'est pas bon. */
+    public Claims readToken(String token) {
+        return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
     }
 
     public long getExpirationMs() {
