@@ -1,0 +1,19 @@
+meta {
+  name: Reserver sans jeton - 401
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/reservations
+  body: json
+  auth: none
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.status: eq 401
+}

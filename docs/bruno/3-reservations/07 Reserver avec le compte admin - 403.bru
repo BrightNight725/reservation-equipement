@@ -1,0 +1,23 @@
+meta {
+  name: Reserver avec le compte admin - 403
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/reservations
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{jetonAdmin}}
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.status: eq 403
+}

@@ -1,0 +1,30 @@
+meta {
+  name: Desactiver equipement (admin)
+  type: http
+  seq: 8
+}
+
+put {
+  url: {{baseUrl}}/api/equipements/{{idEquipement}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{jetonAdmin}}
+}
+
+body:json {
+  {
+    "nom": "Sonorisation Bruno",
+    "type": "MATERIEL",
+    "lieu": "Saint-Denis",
+    "capacite": 2,
+    "actif": false
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.actif: eq false
+}

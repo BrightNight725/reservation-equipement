@@ -1,0 +1,28 @@
+meta {
+  name: Service Equipements arrete - 503
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/reservations
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{jetonClub}}
+}
+
+body:json {
+  {
+    "equipementId": 2,
+    "date": "{{dateResa}}",
+    "heureDebut": "14:00",
+    "heureFin": "16:00"
+  }
+}
+
+assert {
+  res.status: eq 503
+}
