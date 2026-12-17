@@ -13,6 +13,7 @@ import jakarta.persistence.*;
 @Table(name = "equipement")
 public class Equipement {
 
+    // Clé primaire : numéro unique donné par PostgreSQL
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -20,6 +21,7 @@ public class Equipement {
     @Column(nullable = false, length = 100)
     private String nom;
 
+    // nullable = false : colonne obligatoire
     @Column(nullable = false, length = 20)
     private String type; // SALLE, TERRAIN, MATERIEL, TRANSPORT
 
@@ -30,8 +32,10 @@ public class Equipement {
     private int capacite; // nombre de personnes (ou d'unités pour le matériel)
 
     @Column(nullable = false)
+    // RG5 : true = visible dans le catalogue, false = désactivé
     private boolean actif = true;
 
+    // Constructeur vide, obligatoire pour JPA
     protected Equipement() {}
 
     public Equipement(String nom, String type, String lieu, int capacite) {
@@ -41,6 +45,7 @@ public class Equipement {
         this.capacite = capacite;
     }
 
+    // Getters : lire une valeur. Ce sont eux qui donnent les champs du JSON renvoyé.
     public Long getId() { return id; }
     public String getNom() { return nom; }
     public String getType() { return type; }
@@ -48,6 +53,7 @@ public class Equipement {
     public int getCapacite() { return capacite; }
     public boolean isActif() { return actif; }
 
+    // Setters : modifier une valeur
     public void setNom(String nom) { this.nom = nom; }
     public void setType(String type) { this.type = type; }
     public void setLieu(String lieu) { this.lieu = lieu; }

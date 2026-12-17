@@ -4,12 +4,14 @@ declare(strict_types=1);
 require __DIR__ . '/../inc/bootstrap.php';
 require __DIR__ . '/../inc/layout.php';
 
+// Page réservée aux clubs
 exigerRole('CLUB');
 
 $rep = api('GET', '/api/equipements');
 $equipements = $rep['statut'] === 200 ? $rep['donnees'] : [];
 
 $equipementId = (int) champ($_GET, 'equipement');
+// Pas de date, ou date mal écrite : on prend aujourd'hui
 $date = champ($_GET, 'date');
 if (DateTimeImmutable::createFromFormat('!Y-m-d', $date) === false) {
     $date = date('Y-m-d');
@@ -18,6 +20,7 @@ if (DateTimeImmutable::createFromFormat('!Y-m-d', $date) === false) {
 $creneaux = null;
 $erreur = $rep['statut'] === 200 ? null : messageErreur($rep);
 if ($equipementId > 0) {
+    // reservation-service calcule les créneaux libres et occupés de la journée
     $r = api('GET', '/api/reservations/creneaux?equipement=' . $equipementId . '&date=' . urlencode($date));
     if ($r['statut'] === 200) {
         $creneaux = $r['donnees'];

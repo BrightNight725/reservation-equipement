@@ -24,6 +24,7 @@ public class CatalogueClient {
     /** Ce qu'on récupère du catalogue (on ignore les autres champs). */
     public record EquipementInfo(Long id, String nom, String type, boolean actif) {}
 
+    // L'outil qui envoie des requêtes HTTP à un autre service
     private final RestClient client;
 
     public CatalogueClient(@Value("${catalogue.url}") String urlCatalogue) {
@@ -37,6 +38,7 @@ public class CatalogueClient {
     /** Renvoie l'équipement s'il existe ET est actif, sinon lève 404 (ou 503 si le catalogue est en panne). */
     public EquipementInfo equipementActif(Long id) {
         try {
+            // GET http://equipement-service:8080/api/equipements/3 , puis lecture du JSON reçu
             EquipementInfo e = client.get()
                     .uri("/api/equipements/{id}", id)  // {id} est encodé proprement, pas de concaténation
                     .retrieve()

@@ -1,3 +1,9 @@
+# Décrit les 8 conteneurs du projet. "docker compose up" les construit et les démarre tous.
+#   build    = fabriquer l'image avec le Dockerfile du dossier
+#   image    = utiliser une image déjà prête
+#   ${NOM}   = valeur lue dans le fichier .env (S2)
+#   networks = sur quels réseaux se trouve le conteneur
+#   restart  = le relancer tout seul s'il s'arrête à cause d'une erreur
 services:
 
   # ============ GATEWAY : seul point d'entree ============
@@ -52,6 +58,7 @@ services:
       POSTGRES_DB: ${AUTH_DB_NAME}
       POSTGRES_USER: ${AUTH_DB_USER}
       POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD}
+    # Les données restent dans ce volume, même si le conteneur est supprimé (T3)
     volumes:
       - auth-db-data:/var/lib/postgresql/data
     networks:

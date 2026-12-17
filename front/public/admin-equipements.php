@@ -4,6 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/../inc/bootstrap.php';
 require __DIR__ . '/../inc/layout.php';
 
+// Page réservée à l'admin
 exigerRole('ADMIN');
 
 /** Lit les champs du formulaire équipement et prépare le JSON pour l'API. */
@@ -19,6 +20,7 @@ function donneesFormulaire(): array
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifierCsrf();
+    // Un champ caché du formulaire dit quel bouton a été utilisé
     $action = champ($_POST, 'action');
     $id = (int) champ($_POST, 'id');
 
@@ -41,6 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     rediriger('/admin-equipements.php');
 }
 
+// tous=true : l'admin voit aussi les équipements désactivés
 $rep = api('GET', '/api/equipements?tous=true');
 $erreur = $rep['statut'] === 200 ? null : messageErreur($rep);
 $equipements = $erreur === null ? $rep['donnees'] : [];

@@ -4,6 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/../inc/bootstrap.php';
 require __DIR__ . '/../inc/layout.php';
 
+// Page réservée aux clubs
 exigerRole('CLUB');
 
 // --- Annulation (formulaire POST du bouton "Annuler")
@@ -11,6 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifierCsrf();
     $id = (int) champ($_POST, 'id');
     $reponse = api('DELETE', '/api/reservations/' . $id);
+    // 204 = annulée, rien à renvoyer
     if ($reponse['statut'] === 204) {
         flash('succes', 'Réservation annulée.');
     } else {
@@ -19,11 +21,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     rediriger('/mes-reservations.php');
 }
 
+// Filtre facultatif par date ; une date mal écrite est ignorée
 $filtreDate = champ($_GET, 'date');
 if ($filtreDate !== '' && DateTimeImmutable::createFromFormat('!Y-m-d', $filtreDate) === false) {
     $filtreDate = '';
 }
 
+// RG6 : l'API ne renvoie que les réservations du club connecté
 $rep = api('GET', '/api/reservations/mes');
 $erreur = $rep['statut'] === 200 ? null : messageErreur($rep);
 $reservations = $erreur === null ? $rep['donnees'] : [];
@@ -68,6 +72,7 @@ titrePage('Mes réservations', 'Retrouvez et gérez tous les rendez-vous de votr
                     <td><?= e(heureFr($r['heureDebut']) . ' – ' . heureFr($r['heureFin'])) ?></td>
                     <td><span class="etiquette<?= $aVenir ? '' : ' grise' ?>"><?= $aVenir ? 'À venir' : 'Terminée' ?></span></td>
                     <td>
+                        <?php /* RG4 : le bouton Annuler n'apparaît que si la réservation commence dans plus de 48 h */ ?>
                         <?php if ($annulable): ?>
                             <form method="post" action="/mes-reservations.php" class="en-ligne">
                                 <?= champCsrf() ?>

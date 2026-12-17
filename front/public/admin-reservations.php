@@ -4,8 +4,10 @@ declare(strict_types=1);
 require __DIR__ . '/../inc/bootstrap.php';
 require __DIR__ . '/../inc/layout.php';
 
+// Page réservée à l'admin
 exigerRole('ADMIN');
 
+// Filtres facultatifs ; (int) transforme tout ce qui n'est pas un nombre en 0
 $equipementId = (int) champ($_GET, 'equipement');
 $date = champ($_GET, 'date');
 if ($date !== '' && DateTimeImmutable::createFromFormat('!Y-m-d', $date) === false) {

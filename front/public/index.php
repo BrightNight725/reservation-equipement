@@ -4,6 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/../inc/bootstrap.php';
 require __DIR__ . '/../inc/layout.php';
 
+// Le tableau de bord est réservé aux personnes connectées
 if (!estConnecte()) {
     rediriger('/catalogue.php');
 }
@@ -16,6 +17,7 @@ if (role() === 'CLUB') {
     $rep = api('GET', '/api/reservations/mes');
     $mes = $rep['statut'] === 200 ? $rep['donnees'] : [];
     $maintenant = date('Y-m-d H:i:s');
+    // On parcourt les réservations du club pour compter : à venir, terminées, minutes réservées
     $aVenir = 0;
     $terminees = 0;
     $minutes = 0;
@@ -35,10 +37,12 @@ if (role() === 'CLUB') {
     ];
     $bonjour = 'Bonjour ' . nomAffiche() . ', prêt à jouer ?';
 } else {
+    // Côté admin : on compte à partir de toutes les réservations
     $toutes = api('GET', '/api/reservations');
     $liste = $toutes['statut'] === 200 ? $toutes['donnees'] : [];
     $aujourdhui = date('Y-m-d');
     $duJour = count(array_filter($liste, fn($r) => $r['date'] === $aujourdhui));
+    // array_unique enlève les doublons : un club compte une seule fois
     $clubs = count(array_unique(array_column($liste, 'clubId')));
     $chiffres = [
         ['boite', $nbEquipements, 'Équipements actifs', 'Dans le catalogue'],
@@ -49,6 +53,7 @@ if (role() === 'CLUB') {
     $bonjour = 'Bonjour, bienvenue dans l’espace ligue';
 }
 
+// À partir d'ici : l'affichage de la page
 entete('Tableau de bord', 'accueil');
 ?>
 <p class="surtitre">Le sport nous rassemble</p>
@@ -72,6 +77,7 @@ entete('Tableau de bord', 'accueil');
 </section>
 
 <section class="chiffres" aria-label="Chiffres clés">
+    <?php /* Une boucle : le même bloc HTML pour chacun des 4 chiffres */ ?>
     <?php foreach ($chiffres as [$ico, $valeur, $titre, $detail]): ?>
         <div class="chiffre">
             <div class="haut"><span class="pastille"><?= icone($ico) ?></span><span class="valeur"><?= e($valeur) ?></span></div>

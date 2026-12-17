@@ -4,6 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/../inc/bootstrap.php';
 require __DIR__ . '/../inc/layout.php';
 
+// Page réservée à l'admin
 exigerRole('ADMIN');
 
 $erreur = null;
@@ -14,11 +15,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $saisie = ['email' => champ($_POST, 'email'), 'clubName' => champ($_POST, 'clubName')];
     $motDePasse = champ($_POST, 'motDePasse');
 
+    // Comme on ne voit pas ce qu'on tape, on le demande deux fois
     if ($motDePasse !== champ($_POST, 'confirmation')) {
         $erreur = 'Les deux mots de passe sont différents.';
     } else {
         // La longueur du mot de passe est vérifiée par auth-service (côté serveur)
         $r = api('POST', '/api/auth/users', $saisie + ['password' => $motDePasse]);
+        // 201 = compte créé (409 = e-mail déjà utilisé, 400 = mot de passe trop court)
         if ($r['statut'] === 201) {
             flash('succes', 'Compte « ' . $r['donnees']['email'] . ' » créé. Le club peut se connecter.');
             rediriger('/admin-comptes.php');

@@ -67,6 +67,7 @@ function utilisateur(): ?array
     return $_SESSION['utilisateur'] ?? null;
 }
 
+// Connecté = on a un badge ET un utilisateur dans la session
 function estConnecte(): bool
 {
     return isset($_SESSION['jeton'], $_SESSION['utilisateur']);
@@ -121,6 +122,7 @@ function exigerRole(string ...$roles): void
 // ---------------------------------------------------------------------------
 function jetonCsrf(): string
 {
+    // random_bytes : 32 octets impossibles à deviner, créés une seule fois par session
     if (empty($_SESSION['csrf'])) {
         $_SESSION['csrf'] = bin2hex(random_bytes(32));
     }
@@ -135,6 +137,7 @@ function champCsrf(): string
 function verifierCsrf(): void
 {
     $recu = $_POST['csrf'] ?? '';
+    // hash_equals compare sans révéler, par le temps de réponse, combien de caractères sont bons
     if (!is_string($recu) || !hash_equals(jetonCsrf(), $recu)) {
         http_response_code(400);
         exit('Formulaire expiré, rechargez la page.');
@@ -153,15 +156,19 @@ function api(string $methode, string $chemin, ?array $corps = null): array
         'X-Real-IP: ' . ($_SERVER['HTTP_X_REAL_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? ''),
     ];
     if (!empty($_SESSION['jeton'])) {
+        // On montre le badge JWT à l'API
         $entetes[] = 'Authorization: Bearer ' . $_SESSION['jeton'];
     }
 
+    // cURL = l'outil de PHP pour envoyer une requête HTTP à un autre serveur
     $ch = curl_init(API_URL . $chemin);
     curl_setopt($ch, CURLOPT_CUSTOMREQUEST, $methode);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    // On attend 8 secondes au maximum
     curl_setopt($ch, CURLOPT_TIMEOUT, 8);
     if ($corps !== null) {
         $entetes[] = 'Content-Type: application/json';
+        // json_encode : tableau PHP -> texte JSON
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($corps));
     }
     curl_setopt($ch, CURLOPT_HTTPHEADER, $entetes);
@@ -182,6 +189,7 @@ function api(string $methode, string $chemin, ?array $corps = null): array
         rediriger('/connexion.php');
     }
 
+    // json_decode : texte JSON -> tableau PHP
     $donnees = json_decode((string) $reponse, true);
     if (!is_array($donnees)) {
         // Ex : la gateway renvoie une page d'erreur 502 si un service est arrêté
@@ -247,4 +255,5 @@ function champ(array $source, string $nom): string
     return is_string($v) ? trim($v) : '';
 }
 
+// Heure de La Réunion pour toutes les dates du site
 date_default_timezone_set('Indian/Reunion');

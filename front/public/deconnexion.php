@@ -11,6 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 verifierCsrf();
 
+// On vide la session (le badge est oublié) et on change son numéro
 $_SESSION = [];
 session_regenerate_id(true);
 flash('info', 'Vous êtes déconnecté.');

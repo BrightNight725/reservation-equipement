@@ -17,7 +17,7 @@ import java.io.IOException;
  *  - En-tête "Bearer <jeton>" valide    -> on range l'utilisateur dans la requête
  *  - Jeton faux / modifié / expiré      -> on répond 401 tout de suite
  *
- * Ce fichier est une COPIE de celui de auth-service (même code) :
+ * Le même fichier existe dans equipement-service et reservation-service :
  * chaque service vérifie LUI-MÊME la signature (exigence 3.3 et S4).
  */
 @Component

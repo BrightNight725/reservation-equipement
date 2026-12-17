@@ -21,12 +21,14 @@ public class UserController {
         this.userService = userService;
     }
 
+    // POST /api/auth/users : crée un compte, répond 201 (créé)
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public UserResponse create(@Valid @RequestBody CreateUserRequest request) {
         return userService.createClub(request);
     }
 
+    // GET /api/auth/users : liste les comptes clubs, répond 200
     @GetMapping
     public List<UserResponse> list() {
         return userService.listClubs();

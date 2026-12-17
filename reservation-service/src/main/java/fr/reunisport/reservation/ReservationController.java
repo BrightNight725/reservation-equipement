@@ -32,6 +32,7 @@ public class ReservationController {
         this.reservations = reservations;
     }
 
+    // F4 : créer -> 201. Le club vient du badge, jamais du JSON (sinon on pourrait réserver pour un autre)
     @PostMapping
     @RoleRequis({"CLUB"})
     @ResponseStatus(HttpStatus.CREATED)
@@ -40,6 +41,7 @@ public class ReservationController {
         return service.creer(demande, club);
     }
 
+    // F5 + RG6 : uniquement les réservations du club connecté
     @GetMapping("/mes")
     @RoleRequis({"CLUB"})
     public List<Reservation> mesReservations(HttpServletRequest requete) {
@@ -47,12 +49,14 @@ public class ReservationController {
         return reservations.findByClubIdOrderByDateAscHeureDebutAsc(club.id());
     }
 
+    // F6 : toutes les réservations, réservé à l'admin
     @GetMapping
     @RoleRequis({"ADMIN"})
     public List<Reservation> toutes(@RequestParam(required = false) Long equipement,
                                     @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
                                     HttpServletRequest requete) {
         Acces.exiger(requete, "ADMIN");
+        // Filtres facultatifs : équipement, date, les deux, ou aucun
         if (equipement != null && date != null) {
             return reservations.findByEquipementIdAndDateOrderByHeureDebutAsc(equipement, date);
         } else if (equipement != null) {
@@ -63,6 +67,7 @@ public class ReservationController {
         return reservations.findAllByOrderByDateAscHeureDebutAsc();
     }
 
+    // F5 : annuler. Les règles RG4 et RG6 sont vérifiées dans ReservationService
     @DeleteMapping("/{id}")
     @RoleRequis({"CLUB"})
     @ResponseStatus(HttpStatus.NO_CONTENT) // 204 : supprimé, pas de contenu à renvoyer
@@ -89,6 +94,7 @@ public class ReservationController {
         return reponse;
     }
 
+    // Transforme chaque créneau en {"debut": ..., "fin": ...}
     private List<Map<String, LocalTime>> enJson(List<LocalTime[]> creneaux) {
         return creneaux.stream().map(c -> Map.of("debut", c[0], "fin", c[1])).toList();
     }

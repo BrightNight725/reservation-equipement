@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
-/** GET /health : utilisé par le healthcheck de docker-compose.yml (T11). */
+/** GET /health : répond "ok" si le service tourne (prévu pour les healthchecks, T11). */
 @RestController
 public class SanteController {
     @GetMapping("/health")

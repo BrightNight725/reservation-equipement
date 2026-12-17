@@ -12,6 +12,7 @@ declare(strict_types=1);
 /** Petites icônes dessinées en SVG (du dessin, pas du JavaScript). */
 function icone(string $nom): string
 {
+    // Chaque icône est une liste de traits à dessiner
     $traces = [
         'tableau'    => '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
         'boite'      => '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
@@ -39,6 +40,7 @@ function illustrationTerrain(): string
         . '</svg>';
 }
 
+// Le haut de page : barre avec le nom, la date et le bouton Déconnexion, puis le menu
 function entete(string $titre, string $onglet): void
 {
     $u = utilisateur();
@@ -123,6 +125,7 @@ function titrePage(string $titre, string $sousTitre, bool $boutonReserver = true
 <?php
 }
 
+// Le bas de page, à appeler à la fin de chaque page
 function pied(): void
 {
     ?>

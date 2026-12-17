@@ -24,6 +24,7 @@ public class ReservationService {
      * Java les fait passer l'un après l'autre -> le 2e verra le chevauchement (RG1).
      */
     public synchronized Reservation creer(ReservationRequest demande, UtilisateurConnecte club) {
+        // On ignore les secondes : 09:00:42 devient 09:00
         LocalTime debut = demande.heureDebut().withSecond(0).withNano(0);
         LocalTime fin = demande.heureFin().withSecond(0).withNano(0);
 
@@ -44,6 +45,7 @@ public class ReservationService {
     }
 
     /** F5 : annuler une de SES réservations. */
+    // 404 si elle n'existe pas, 403 si elle est à un autre club, 400 si elle commence dans moins de 48 h
     public void annuler(Long id, UtilisateurConnecte club) {
         Reservation r = reservations.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Réservation introuvable"));

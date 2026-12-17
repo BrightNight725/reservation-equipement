@@ -18,8 +18,10 @@ import java.util.List;
 @RequestMapping("/api/equipements")
 public class EquipementController {
 
+    // Donne accès à la table equipement
     private final EquipementRepository equipements;
 
+    // Spring fournit lui-même le repository : c'est "l'injection de dépendances"
     public EquipementController(EquipementRepository equipements) {
         this.equipements = equipements;
     }
@@ -34,18 +36,22 @@ public class EquipementController {
                                    @RequestParam(defaultValue = "false") boolean tous,
                                    HttpServletRequest requete) {
         List<Equipement> liste;
+        // Voir aussi les désactivés : réservé à l'admin (401 ou 403 sinon)
         if (tous) {
             Acces.exiger(requete, "ADMIN");
             liste = equipements.findAllByOrderByNom();
         } else {
+            // RG5 : le public ne voit que les équipements actifs
             liste = equipements.findByActifTrueOrderByNom();
         }
+        // Filtre facultatif par type : ?type=SALLE
         if (type != null && !type.isBlank()) {
             liste = liste.stream().filter(e -> e.getType().equals(type)).toList();
         }
         return liste;
     }
 
+    // {id} = le numéro écrit dans l'adresse, récupéré avec @PathVariable
     @GetMapping("/{id}")
     public Equipement detail(@PathVariable Long id, HttpServletRequest requete) {
         Equipement e = trouver(id);
@@ -58,6 +64,7 @@ public class EquipementController {
         return e;
     }
 
+    // F3 : ajouter. @Valid vérifie les règles de EquipementRequest -> 400 si un champ est faux
     @PostMapping
     @RoleRequis({"ADMIN"})
     @ResponseStatus(HttpStatus.CREATED)
@@ -70,6 +77,7 @@ public class EquipementController {
         return equipements.save(e); // save() = INSERT (requête préparée)
     }
 
+    // F3 : modifier, ou désactiver avec "actif": false
     @PutMapping("/{id}")
     @RoleRequis({"ADMIN"})
     public Equipement modifier(@PathVariable Long id, @Valid @RequestBody EquipementRequest demande,
@@ -86,6 +94,7 @@ public class EquipementController {
         return equipements.save(e); // save() sur un objet qui a un id = UPDATE
     }
 
+    // Cherche par numéro, ou répond 404 s'il n'existe pas
     private Equipement trouver(Long id) {
         return equipements.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Équipement introuvable"));

@@ -4,12 +4,14 @@ declare(strict_types=1);
 require __DIR__ . '/../inc/bootstrap.php';
 require __DIR__ . '/../inc/layout.php';
 
+// $_GET = ce qui est écrit dans l'adresse après le "?"  (catalogue.php?q=salle&type=SALLE)
 $recherche = champ($_GET, 'q');
 $type = champ($_GET, 'type');
 if (!array_key_exists($type, TYPES)) {
     $type = ''; // valeur inconnue -> on l'ignore (validation des entrées)
 }
 
+// On demande la liste à equipement-service, en passant par la gateway
 $reponse = api('GET', '/api/equipements' . ($type !== '' ? '?type=' . urlencode($type) : ''));
 $erreur = $reponse['statut'] === 200 ? null : messageErreur($reponse);
 $equipements = $erreur === null ? $reponse['donnees'] : [];
@@ -42,6 +44,7 @@ titrePage('Catalogue des équipements', 'Trouvez le bon équipement pour votre p
 <?php endif; ?>
 
 <div class="grille">
+    <?php /* Une carte par équipement. e() protège l'affichage contre les scripts (S6). */ ?>
     <?php foreach ($equipements as $eq): ?>
         <article class="equipement">
             <div class="visuel">
@@ -54,6 +57,7 @@ titrePage('Catalogue des équipements', 'Trouvez le bon équipement pour votre p
                 <p class="ligne"><?= icone('lieu') ?><?= e($eq['lieu']) ?></p>
                 <div class="bas">
                     <span class="ligne m-0"><?= icone('personnes') ?><?= e(capaciteFr($eq)) ?></span>
+                    <?php /* Le lien change selon la personne : un club peut réserver, un visiteur doit se connecter */ ?>
                     <?php if (role() === 'CLUB'): ?>
                         <a href="/reserver.php?equipement=<?= (int) $eq['id'] ?>">Réserver <?= icone('fleche') ?></a>
                     <?php elseif (!estConnecte()): ?>

@@ -27,6 +27,7 @@ public class JwtService {
 
     /** Vérifie signature + expiration. Lève une JwtException si le jeton n'est pas bon. */
     public UtilisateurConnecte lireJeton(String jeton) {
+        // verifyWith(cle) : recalcule la signature. Un badge modifié ou expiré lève une JwtException
         Claims c = Jwts.parser().verifyWith(cle).build()
                 .parseSignedClaims(jeton)
                 .getPayload();

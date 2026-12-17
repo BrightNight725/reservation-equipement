@@ -4,6 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/../inc/bootstrap.php';
 require __DIR__ . '/../inc/layout.php';
 
+// Déjà connecté : inutile de revenir sur cette page
 if (estConnecte()) {
     rediriger('/index.php');
 }
@@ -11,20 +12,26 @@ if (estConnecte()) {
 $erreur = null;
 $email = '';
 
+// GET = on ouvre la page ; POST = on a cliqué sur "Se connecter"
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifierCsrf();
+    // 1) On lit ce que la personne a tapé
     $email = champ($_POST, 'email');
     $motDePasse = champ($_POST, 'motDePasse');
 
+    // 2) On demande à auth-service si c'est bon : la page ne vérifie pas le mot de passe elle-même
     $reponse = api('POST', '/api/auth/login', ['email' => $email, 'password' => $motDePasse]);
 
+    // 3) 200 = accepté
     if ($reponse['statut'] === 200) {
         // Nouvel identifiant de session après connexion (empêche la "fixation de session")
         session_regenerate_id(true);
+        // Le badge reste ici, sur le serveur : le navigateur n'a qu'un cookie avec un numéro de session
         $_SESSION['jeton'] = $reponse['donnees']['token'];
         $_SESSION['utilisateur'] = utilisateurDuJeton($_SESSION['jeton']);
         rediriger('/index.php');
     }
+    // 4) Sinon (401, 429...) : on prépare le message d'erreur
     $erreur = messageErreur($reponse);
 }
 

@@ -4,8 +4,10 @@ declare(strict_types=1);
 require __DIR__ . '/../inc/bootstrap.php';
 require __DIR__ . '/../inc/layout.php';
 
+// Page réservée aux clubs : sinon, renvoi vers la connexion ou 403
 exigerRole('CLUB');
 
+// Les équipements à proposer dans la liste déroulante
 $rep = api('GET', '/api/equipements');
 $equipements = $rep['statut'] === 200 ? $rep['donnees'] : [];
 
@@ -26,6 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'heureDebut'   => $debut,
         'heureFin'     => $fin,
     ]);
+    // 201 = réservation créée
     if ($reponse['statut'] === 201) {
         flash('succes', 'Réservation enregistrée : ' . $reponse['donnees']['equipementNom'] . ', '
             . dateFr($date) . ' de ' . heureFr($debut) . ' à ' . heureFr($fin) . '.');
@@ -46,6 +49,7 @@ titrePage('Nouvelle réservation', 'Choisissez un équipement, une date et un cr
 <?php endif; ?>
 
 <form method="post" action="/reserver.php" class="carte">
+    <?php /* Jeton caché : prouve que le formulaire vient bien de notre site (CSRF) */ ?>
     <?= champCsrf() ?>
     <div class="champs">
         <div>

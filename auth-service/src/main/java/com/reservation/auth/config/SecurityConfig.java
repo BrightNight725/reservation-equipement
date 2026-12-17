@@ -13,6 +13,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+/**
+ * Réglages de sécurité du service : qui a le droit d'appeler quelle route (S4)
+ * et comment les mots de passe sont hachés (S1).
+ */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -24,15 +28,18 @@ public class SecurityConfig {
     }
 
     @Bean
+    // La "chaîne de filtres" : les contrôles que passe chaque requête avant d'arriver au contrôleur
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService) throws Exception {
         http
             // API sans cookie de session (on utilise le JWT) : pas besoin de protection CSRF
             .csrf(csrf -> csrf.disable())
+            // STATELESS = le service ne garde aucune session en mémoire : tout est dans le badge
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             // On desactive les pages de connexion par defaut de Spring
             .httpBasic(b -> b.disable())
             .formLogin(f -> f.disable())
             .authorizeHttpRequests(auth -> auth
+                // La connexion est ouverte à tous : on n'a pas encore de badge à ce moment-là
                 .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                 .requestMatchers("/error").permitAll()
                 .requestMatchers("/api/auth/users").hasRole("ADMIN")   // F7 : comptes clubs

@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
  */
 public class ApiException extends RuntimeException {
 
+    // Le code HTTP à renvoyer au client
     private final HttpStatus statut;
 
     public ApiException(HttpStatus statut, String message) {
