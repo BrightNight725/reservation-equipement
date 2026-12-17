@@ -1,0 +1,28 @@
+meta {
+  name: Ajouter equipement type invalide - 400
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/equipements
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{jetonAdmin}}
+}
+
+body:json {
+  {
+    "nom": "x",
+    "type": "PISCINE",
+    "lieu": "y",
+    "capacite": 1
+  }
+}
+
+assert {
+  res.status: eq 400
+}

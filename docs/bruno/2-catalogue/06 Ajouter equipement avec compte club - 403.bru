@@ -1,0 +1,28 @@
+meta {
+  name: Ajouter equipement avec compte club - 403
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/equipements
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{jetonClub}}
+}
+
+body:json {
+  {
+    "nom": "x",
+    "type": "SALLE",
+    "lieu": "y",
+    "capacite": 1
+  }
+}
+
+assert {
+  res.status: eq 403
+}

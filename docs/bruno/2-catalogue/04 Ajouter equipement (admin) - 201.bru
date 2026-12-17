@@ -1,0 +1,33 @@
+meta {
+  name: Ajouter equipement (admin) - 201
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/equipements
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{jetonAdmin}}
+}
+
+body:json {
+  {
+    "nom": "Sonorisation Bruno",
+    "type": "MATERIEL",
+    "lieu": "Saint-Denis",
+    "capacite": 2
+  }
+}
+
+vars:post-response {
+  idEquipement: res.body.id
+}
+
+assert {
+  res.status: eq 201
+  res.body.actif: eq true
+}

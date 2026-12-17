@@ -1,0 +1,28 @@
+meta {
+  name: RG2 moins d'une heure - 400
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/reservations
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{jetonClub}}
+}
+
+body:json {
+  {
+    "equipementId": 1,
+    "date": "{{dateResa}}",
+    "heureDebut": "15:00",
+    "heureFin": "15:30"
+  }
+}
+
+assert {
+  res.status: eq 400
+}

@@ -1,0 +1,28 @@
+meta {
+  name: RG3 dans le passe - 400
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/reservations
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{jetonClub}}
+}
+
+body:json {
+  {
+    "equipementId": 1,
+    "date": "2020-01-01",
+    "heureDebut": "09:00",
+    "heureFin": "12:00"
+  }
+}
+
+assert {
+  res.status: eq 400
+}

@@ -1,0 +1,19 @@
+meta {
+  name: Toutes les reservations avec compte club - 403
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/api/reservations
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{jetonClub}}
+}
+
+assert {
+  res.status: eq 403
+}

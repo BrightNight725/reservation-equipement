@@ -1,0 +1,15 @@
+meta {
+  name: Equipement inexistant - 404
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/equipements/999999
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+}
