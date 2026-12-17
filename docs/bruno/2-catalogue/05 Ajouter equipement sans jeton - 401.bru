@@ -1,0 +1,19 @@
+meta {
+  name: Ajouter equipement sans jeton - 401
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/equipements
+  body: json
+  auth: none
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.status: eq 401
+}

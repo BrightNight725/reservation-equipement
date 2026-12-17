@@ -1,0 +1,29 @@
+meta {
+  name: Conflit 11h-13h (club tennis) - 409
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/reservations
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{jetonClub2}}
+}
+
+body:json {
+  {
+    "equipementId": 1,
+    "date": "{{dateResa}}",
+    "heureDebut": "11:00",
+    "heureFin": "13:00"
+  }
+}
+
+assert {
+  res.status: eq 409
+  res.body.erreur: eq "Créneau déjà réservé"
+}

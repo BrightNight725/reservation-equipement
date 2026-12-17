@@ -1,0 +1,20 @@
+meta {
+  name: Creneaux libres (F8)
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/api/reservations/creneaux?equipement=1&date={{dateResa}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{jetonClub}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.libres: isArray
+}

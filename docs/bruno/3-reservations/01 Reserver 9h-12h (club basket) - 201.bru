@@ -1,0 +1,32 @@
+meta {
+  name: Reserver 9h-12h (club basket) - 201
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/reservations
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{jetonClub}}
+}
+
+body:json {
+  {
+    "equipementId": 1,
+    "date": "{{dateResa}}",
+    "heureDebut": "09:00",
+    "heureFin": "12:00"
+  }
+}
+
+vars:post-response {
+  idReservation: res.body.id
+}
+
+assert {
+  res.status: eq 201
+}
