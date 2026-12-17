@@ -18,12 +18,10 @@ services:
       - interne                 # pour parler aux services
     restart: unless-stopped
 
-  # ============ FRONT : pages HTML/CSS/JS ============
+  # ============ FRONT : pages PHP (sans JavaScript) ============
   front:
-    image: nginx:1.27-alpine
+    build: ./front
     container_name: front
-    volumes:
-      - ./front:/usr/share/nginx/html:ro
     networks:
       - interne
     restart: unless-stopped

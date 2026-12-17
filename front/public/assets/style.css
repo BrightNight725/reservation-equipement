@@ -1,0 +1,233 @@
+/* =====================================================================
+   RéuniSport — feuille de style, d'après la maquette Figma
+   Couleurs : vert sauge. Polices : DM Sans (texte) et Manrope (titres).
+   Les polices ne sont PAS chargées depuis Google Fonts (RGPD : cela enverrait
+   l'IP des visiteurs à Google). Si elles sont installées sur le poste on les
+   utilise, sinon le navigateur prend une police système équivalente.
+   ===================================================================== */
+
+:root {
+    --fond: #f8faf4;
+    --surface: #fdfefb;
+    --carte: #ffffff;
+    --texte: #273329;
+    --texte-doux: #646d5f;
+    --vert: #6c804b;
+    --vert-fonce: #455e32;
+    --vert-pale: #eaf0df;
+    --vert-clair: #e9eddf;
+    --bord: #dfe6d3;
+    --info-fond: #edf2e4;
+    --info-texte: #52683d;
+    --erreur-fond: #f8e7e2;
+    --erreur-texte: #9a3b26;
+    --erreur-bord: #efcdc3;
+    --rayon: 12px;
+    --police: "DM Sans", system-ui, "Segoe UI", Roboto, sans-serif;
+    --police-titre: "Manrope", "DM Sans", system-ui, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--fond);
+    color: var(--texte);
+    font-family: var(--police);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+a { color: var(--vert-fonce); }
+
+h1, h2 { font-family: var(--police-titre); font-weight: 700; margin: 0; line-height: 1.2; }
+h1 { font-size: 32px; }
+h2 { font-size: 22px; }
+h3 { font-size: 15px; font-weight: 600; margin: 0; }
+
+.icone {
+    width: 16px; height: 16px; flex: none;
+    fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+}
+
+.doux { color: var(--texte-doux); font-size: 14px; margin: 6px 0 0; }
+
+/* ---------- En-tête ---------- */
+.barre {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    flex-wrap: wrap;
+    background: var(--surface);
+    padding: 14px 36px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--bord);
+}
+.fil { display: flex; gap: 10px; align-items: center; }
+.marque { font-family: var(--police-titre); font-weight: 700; color: var(--vert-fonce); text-decoration: none; }
+.sep { color: var(--texte-doux); }
+.barre-droite { display: flex; gap: 16px; align-items: center; color: var(--texte-doux); }
+.date { display: inline-flex; gap: 6px; align-items: center; }
+.qui { font-weight: 600; color: var(--texte); }
+.en-ligne { display: inline; margin: 0; }
+.bouton-lien {
+    display: inline-flex; gap: 6px; align-items: center;
+    background: none; border: 0; padding: 0; cursor: pointer;
+    font: inherit; color: var(--vert-fonce);
+}
+
+/* ---------- Onglets ---------- */
+.onglets {
+    display: flex; gap: 6px; overflow-x: auto;
+    padding: 10px 28px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--bord);
+}
+.onglet {
+    display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+    padding: 9px 12px; border-radius: 8px;
+    font-size: 14px; font-weight: 500;
+    color: var(--texte-doux); text-decoration: none;
+}
+.onglet:hover { background: var(--vert-clair); }
+.onglet.actif { background: var(--vert-pale); color: var(--vert-fonce); }
+
+/* ---------- Contenu ---------- */
+.contenu { max-width: 1120px; margin: 0 auto; padding: 28px 28px 48px; }
+
+.surtitre {
+    display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
+    font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--texte-doux);
+}
+.surtitre::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--vert); }
+
+.titre-page {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.bouton {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--vert); color: #fff;
+    border: 0; border-radius: 8px; padding: 10px 16px;
+    font: 600 14px var(--police); text-decoration: none; cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .1), 0 1px 2px -1px rgba(0, 0, 0, .1);
+}
+.bouton:hover { background: var(--vert-fonce); }
+.bouton-secondaire {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--carte); color: var(--vert-fonce);
+    border: 1px solid var(--bord); border-radius: 8px; padding: 8px 12px;
+    font: 500 14px var(--police); text-decoration: none; cursor: pointer;
+}
+.bouton-secondaire:hover { background: var(--vert-clair); }
+.bouton-danger { color: var(--erreur-texte); border-color: var(--erreur-bord); }
+
+.alerte { padding: 12px 16px; border-radius: 8px; font-size: 14px; margin: 0 0 20px; border: 1px solid var(--bord); }
+.alerte-info, .alerte-succes { background: var(--info-fond); color: var(--info-texte); }
+.alerte-erreur { background: var(--erreur-fond); color: var(--erreur-texte); border-color: var(--erreur-bord); }
+
+.carte {
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: var(--rayon);
+    padding: 22px;
+    margin-bottom: 24px;
+}
+.carte h2 { margin-bottom: 4px; }
+
+/* ---------- Accueil ---------- */
+.heros {
+    display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; align-items: center;
+    background: var(--vert-clair); border-radius: var(--rayon);
+    padding: 28px; margin: 24px 0;
+}
+.heros h2 { font-size: 28px; }
+.badge-heros {
+    display: inline-flex; gap: 6px; align-items: center;
+    background: var(--surface); border: 1px solid var(--bord); border-radius: 999px;
+    padding: 4px 12px; font-size: 13px; color: var(--texte-doux); margin-bottom: 14px;
+}
+.lien-fleche { display: inline-flex; gap: 8px; align-items: center; font-weight: 600; text-decoration: none; margin-top: 16px; }
+.heros .terrain { width: 100%; max-height: 220px; }
+
+.chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.chiffre { background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); padding: 18px; }
+.chiffre .haut { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.chiffre .pastille { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: var(--vert-pale); color: var(--vert-fonce); }
+.chiffre .valeur { font-family: var(--police-titre); font-size: 28px; font-weight: 700; }
+
+/* ---------- Catalogue ---------- */
+.filtres { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0 20px; }
+.filtres input, .filtres select { flex: 1 1 220px; }
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.equipement { background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); overflow: hidden; }
+.equipement .visuel { position: relative; background: var(--vert-clair); padding: 30px 40px 18px; }
+.equipement .tag {
+    position: absolute; top: 10px; left: 10px;
+    background: var(--carte); border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 600;
+}
+.equipement .statut { position: absolute; top: 10px; right: 10px; background: var(--carte); border-radius: 6px; padding: 2px 8px; font-size: 12px; color: var(--vert-fonce); }
+.equipement .statut::before { content: "● "; color: var(--vert); }
+.equipement .corps { padding: 16px; }
+.equipement .ligne { display: flex; align-items: center; gap: 6px; color: var(--texte-doux); font-size: 14px; margin-top: 6px; }
+.equipement .bas { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+.equipement .bas a { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; font-size: 14px; text-decoration: none; }
+
+.terrain { display: block; width: 100%; }
+.terrain rect, .terrain circle, .terrain path { fill: none; stroke: #fff; stroke-width: 2; }
+.terrain > rect:first-child { fill: #a9b98a; }
+
+/* ---------- Formulaires ---------- */
+label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+input, select {
+    width: 100%; padding: 10px 12px;
+    border: 1px solid var(--bord); border-radius: 8px;
+    background: var(--carte); color: var(--texte); font: 14px var(--police);
+}
+input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px solid var(--vert); outline-offset: 2px; }
+.champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 18px; }
+.formulaire-etroit { max-width: 420px; }
+
+/* ---------- Tableaux ---------- */
+.entete-carte { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.entete-carte form { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+.entete-carte form > div { min-width: 180px; }
+.tableau { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-weight: 500; color: var(--texte-doux); background: var(--fond); padding: 10px 12px; }
+td { padding: 12px; border-top: 1px solid var(--bord); vertical-align: middle; }
+.vide { text-align: center; color: var(--texte-doux); padding: 40px 12px; }
+.etiquette { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; background: var(--vert-pale); color: var(--vert-fonce); }
+.etiquette.grise { background: #eceee9; color: var(--texte-doux); }
+
+.creneaux { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.creneau { border: 1px solid var(--bord); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+.creneau.libre { background: var(--vert-pale); color: var(--vert-fonce); text-decoration: none; font-weight: 600; }
+.creneau.occupe { background: #eceee9; color: var(--texte-doux); }
+
+/* ---------- Pied de page ---------- */
+.pied {
+    max-width: 1120px; margin: 0 auto; padding: 18px 28px 32px;
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    font-size: 13px; color: var(--texte-doux); border-top: 1px solid var(--bord);
+}
+.pied .point::before { content: "● "; color: var(--vert); }
+
+/* ---------- Téléphone ---------- */
+@media (max-width: 760px) {
+    .barre { padding: 12px 16px; }
+    .onglets { padding: 8px 12px; }
+    .contenu { padding: 20px 16px 40px; }
+    .heros { grid-template-columns: 1fr; }
+    .chiffres { grid-template-columns: repeat(2, 1fr); }
+    h1 { font-size: 26px; }
+}
+
+/* ---------- Petites classes utilitaires (pas d'attribut style="" : bloqué par la CSP) ---------- */
+.mt-16 { margin-top: 16px; }
+.mt-20 { margin-top: 20px; }
+.mb-16 { margin-bottom: 16px; }
+.mb-20 { margin-bottom: 20px; }
+.m-0 { margin: 0; }
+.centre { text-align: center; }
