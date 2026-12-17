@@ -1,7 +1,7 @@
 # ============================================================
 #  Dockerfile "multi-étapes" : on compile dans une 1re image,
 #  puis on ne garde que le résultat dans une 2e image légère.
-#  -> Le prof n'a PAS besoin d'installer Java ni Maven.
+#  -> PAS besoin d'installer Java ni Maven.
 # ============================================================
 
 # ---------- Étape 1 : compilation avec Maven ----------
