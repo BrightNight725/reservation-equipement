@@ -2,12 +2,12 @@ package fr.reunisport.reservation;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
-import java.nio.charset.StandardCharsets;
 
 /**
  * Version "lecture seule" du JwtService de auth-service :
@@ -20,7 +20,9 @@ public class JwtService {
     private final SecretKey cle;
 
     public JwtService(@Value("${jwt.secret}") String secret) {
-        this.cle = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        // JWT_SECRET est écrite en Base64 : on la décode comme le fait auth-service,
+        // sinon les deux clés sont différentes et tous les badges sont refusés (401).
+        this.cle = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
     }
 
     /** Vérifie signature + expiration. Lève une JwtException si le jeton n'est pas bon. */
@@ -30,7 +32,7 @@ public class JwtService {
                 .getPayload();
         return new UtilisateurConnecte(
                 Long.parseLong(c.getSubject()),
-                c.get("login", String.class),
+                c.get("email", String.class), // auth-service identifie les comptes par e-mail
                 c.get("role", String.class),
                 c.get("club", String.class));
     }
