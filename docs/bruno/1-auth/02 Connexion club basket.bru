@@ -1,0 +1,27 @@
+meta {
+  name: Connexion club basket
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "club.basket@exemple.fr",
+    "password": "{{clubPassword}}"
+  }
+}
+
+vars:post-response {
+  jetonClub: res.body.token
+}
+
+assert {
+  res.status: eq 200
+  res.body.role: eq "CLUB"
+}

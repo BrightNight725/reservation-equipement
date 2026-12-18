@@ -16,6 +16,7 @@ import java.time.LocalTime;
 @Table(name = "reservation")
 public class Reservation {
 
+    // Clé primaire : numéro unique donné par PostgreSQL
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -23,6 +24,7 @@ public class Reservation {
     @Column(name = "equipement_id", nullable = false)
     private Long equipementId;
 
+    // Copie du nom, pour l'afficher sans rappeler le catalogue
     @Column(name = "equipement_nom", nullable = false, length = 100)
     private String equipementNom;
 
@@ -32,6 +34,7 @@ public class Reservation {
     @Column(name = "club_nom", length = 100)
     private String clubNom;
 
+    // Colonne "jour", car "date" est déjà un mot du langage SQL
     @Column(name = "jour", nullable = false)
     private LocalDate date;
 
@@ -44,6 +47,7 @@ public class Reservation {
     @Column(name = "cree_le", nullable = false)
     private LocalDateTime creeLe = LocalDateTime.now();
 
+    // Constructeur vide, obligatoire pour JPA
     protected Reservation() {}
 
     public Reservation(Long equipementId, String equipementNom, Long clubId, String clubNom,
@@ -57,6 +61,7 @@ public class Reservation {
         this.heureFin = heureFin;
     }
 
+    // Getters seulement : une réservation ne se modifie pas, on la crée ou on l'annule
     public Long getId() { return id; }
     public Long getEquipementId() { return equipementId; }
     public String getEquipementNom() { return equipementNom; }

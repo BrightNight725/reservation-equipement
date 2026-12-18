@@ -3,14 +3,20 @@ package com.reservation.auth.user;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
+/**
+ * Un compte utilisateur. @Entity : cette classe correspond à une table de la base.
+ * Un objet User = une ligne de la table "users" ; un attribut = une colonne.
+ */
 @Entity
 @Table(name = "users")
 public class User {
 
+    // Clé primaire : numéro unique, donné automatiquement par PostgreSQL
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // unique = true : la base refuse deux comptes avec le même e-mail
     @Column(nullable = false, unique = true, length = 255)
     private String email;
 
@@ -18,10 +24,12 @@ public class User {
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
+    // On enregistre le mot "ADMIN" ou "CLUB", pas un numéro
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private Role role;
 
+    // Vide (null) pour l'administrateur
     @Column(name = "club_name", length = 100)
     private String clubName;
 

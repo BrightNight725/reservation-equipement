@@ -10,8 +10,10 @@ import java.lang.annotation.Target;
  * Elle est lue par ControleRoles AVANT que Spring lise le JSON envoyé.
  * Ainsi un appel sans jeton reçoit 401 (et pas 400 "données invalides").
  */
+// @Target : se place sur une méthode ; @Retention(RUNTIME) : reste lisible pendant l'exécution
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface RoleRequis {
+    // La liste des rôles acceptés
     String[] value();
 }

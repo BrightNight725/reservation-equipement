@@ -15,6 +15,7 @@ public class DonneesInitiales implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
+        // Table déjà remplie : on ne recrée rien
         if (equipements.count() > 0) {
             return;
         }

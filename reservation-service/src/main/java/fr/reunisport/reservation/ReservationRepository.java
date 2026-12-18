@@ -8,6 +8,9 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
+/**
+ * Accès à la table reservation. Spring Data écrit le SQL à partir du nom des méthodes.
+ */
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
 
     /**

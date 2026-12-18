@@ -1,0 +1,19 @@
+meta {
+  name: Annuler sa reservation - 204
+  type: http
+  seq: 13
+}
+
+delete {
+  url: {{baseUrl}}/api/reservations/{{idReservation}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{jetonClub}}
+}
+
+assert {
+  res.status: eq 204
+}

@@ -1,0 +1,15 @@
+meta {
+  name: Equipement desactive invisible - 404
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/equipements/{{idEquipement}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+}

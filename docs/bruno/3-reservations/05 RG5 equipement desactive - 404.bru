@@ -1,0 +1,28 @@
+meta {
+  name: RG5 equipement desactive - 404
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/reservations
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{jetonClub}}
+}
+
+body:json {
+  {
+    "equipementId": {{idEquipement}},
+    "date": "{{dateResa}}",
+    "heureDebut": "09:00",
+    "heureFin": "12:00"
+  }
+}
+
+assert {
+  res.status: eq 404
+}

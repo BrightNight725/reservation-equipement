@@ -17,6 +17,7 @@ public class ControleRoles implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest requete, HttpServletResponse reponse, Object cible) {
         if (cible instanceof HandlerMethod methode) {
+            // Y a-t-il @RoleRequis au-dessus de la méthode appelée ?
             RoleRequis annotation = methode.getMethodAnnotation(RoleRequis.class);
             if (annotation != null) {
                 Acces.exiger(requete, annotation.value()); // lève 401 ou 403 si besoin

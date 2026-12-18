@@ -10,6 +10,10 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+/**
+ * T4 : crée les comptes de test au démarrage (1 admin et 2 clubs), s'ils n'existent pas déjà.
+ * Les mots de passe viennent du .env (S2). Changer le .env ensuite ne change pas un compte déjà créé.
+ */
 @Component
 public class DataSeeder implements CommandLineRunner {
 
@@ -34,6 +38,7 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     @Override
+    // Spring lance run() automatiquement, une fois le service démarré
     public void run(String... args) {
         createIfAbsent(adminEmail, adminPassword, Role.ADMIN, null);
         createIfAbsent("club.basket@exemple.fr", clubPassword, Role.CLUB, "Club de basket");
@@ -55,6 +60,7 @@ public class DataSeeder implements CommandLineRunner {
             return;
         }
 
+        // S1 : seul le hash BCrypt est enregistré
         String hash = passwordEncoder.encode(rawPassword);
         userRepository.save(new User(normalized, hash, role, clubName));
         log.info("Compte cree : {} ({})", normalized, role);
